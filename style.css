@@ -32,7 +32,7 @@ button:hover{
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap:m20px;
+    gap: 20px;
     padding: 15px 4%;
     background: #111f34;
     border-bottom: 1px solid #2a3d59;
@@ -166,6 +166,11 @@ font-size: 12px;
 .table-container{
     width: 100%;
     overflow-x: auto;
+}
+table{
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
 }
 .panel-title h2, .panel h2{
     font-size: 17px;
