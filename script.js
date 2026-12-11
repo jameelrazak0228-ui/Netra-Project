@@ -1,25 +1,23 @@
-
 const rovers=[
     {id: "R-01", zone: "Library", status: "Online", battery: 92, temperature: 32, sonar: 120, speed: 1.2, distance: 2.4},
     {id: "R-02", zone: "Admin Block", status: "Online", battery: 67, temperature: 32, sonar: 110, speed: 1.4, distance: 4.4},
-    {id: "R-03", zone: "R&D Block", status: "offline", battery: 57, temperature: 32, sonar: 98, speed: 1.6, distance: 5.4},
+    {id: "R-03", zone: "R&D Block", status: "Offline", battery: 57, temperature: 32, sonar: 98, speed: 1.6, distance: 5.4},
     {id: "R-04", zone: "Hostel Gate", status: "Online", battery: 89, temperature: 32, sonar: 78, speed: 1.8, distance: 5.4},
     {id: "R-05", zone: "Food Court", status: "Online", battery: 56, temperature: 32, sonar: 56, speed: 1.2, distance: 5.4},
-    {id: "R-06", zone: "Sports Arena", status: "Online", battery: 78, temperature: 32, sonar: 89, speed: 1.2, distance: 7.4}
+    {id: "R-06", zone: "Sports Arena", status: "Offline", battery: 78, temperature: 32, sonar: 89, speed: 1.2, distance: 7.4}
 ]
 let selectedRover=rovers[0];
 let historyData=[];
 function renderFleet(){
     const body=document.getElementById("fleet-body");
-    const searchInput=document.getElementById("rover-search");
-    const search=searchInput ? searchInput.value.toLowerCase() : "";
+    const search=document.getElementById("rover-search").value.toLowerCase();
     if(!body) return;
 
     body.innerHTML="";
-    rovers.filter(rover=>rover.id.toLowerCase().includes(search)||rover.zone.toLowerCase().includes(search)).forEach(rover=>{
+    rovers.filter(rover =>rover.id.toLowerCase().includes(search)||rover.zone.toLowerCase().includes(search)).forEach(rover=>{
         const row=document.createElement("tr");
-        if(rover.id===selectedRover.id){
-            row.classList.add("select-row");
+        if(rover.id === selectedRover.id){
+            row.classList.add("selected-row");
         }
         row.innerHTML=`
         <td>${rover.id}</td>
@@ -29,38 +27,79 @@ function renderFleet(){
         <td>${rover.temperature.toFixed(1)}C</td>
         <td>${rover.sonar.toFixed(0)}cm</td>
         <td>${rover.speed.toFixed(1)}m/s</td>
+    
         `;
         row.addEventListener("click", ()=>{
             selectedRover=rover;
+            seedHistory();
+            updateSelectedRover();
             renderFleet();
-            updateDashboard();
-
-        })
+        });
         body.appendChild(row);
-
-    });
+    })
 }
 renderFleet();
+
 function updateDashboard(){
     const online = rovers.filter(rover=> rover.status==="Online").length;
-    const averageBattery=rovers.reduce((sum,rover)=>sum+rover.battery, 0)/rovers.length;
-    const distance=rovers.reduce((sum,rover)=>sum+rover.distance, 0);
-    const onlineCount=document.getElementById("online-count");
-    const averageBatteryElement=document.getElementById("average-battery");
-    const distanceElement=document.getElementById("distance");
-    if(onlineCount) onlineCount.textContent=`${online}/${rovers.length}`;
-    if(averageBatteryElement) averageBatteryElement.textContent=averageBattery.toFixed(0)+"%";
-    if(distanceElement) distanceElement.textContent=distance.toFixed(1)+"km";
+    const averageBattery = rovers.reduce((sum,rover)=>sum+rover.battery, 0)/rovers.length;
+    const distance = rovers.reduce((sum,rover)=>sum+rover.distance, 0);
+    document.getElementById("online-count").textContent=`${online}/${rovers.length}`;
+    document.getElementById("average-battery").textContent=averageBattery.toFixed(0)+"%";
+    document.getElementById("distance").textContent=distance.toFixed(1)+"km";
     renderFleet();
 }
-const roverSearch=document.getElementById("rover-search");
-if(roverSearch) roverSearch.addEventListener("input", renderFleet);
-window.addEventListener("load",updateDashboard);
+
+document.getElementById("rover-search").addEventListener("input", renderFleet);
+
+function updateSelectedRover(){
+    document.getElementById("selected-rover-label").textContent=selectedRover.id;
+    document.getElementById("battery-value").textContent=selectedRover.battery.toFixed(0)+"%";
+    document.getElementById("temperature-value").textContent=selectedRover.temperature.toFixed(1)+"C";
+    document.getElementById("sonar-value").textContent=selectedRover.sonar.toFixed(0)+"cm";
+    document.getElementById("speed-value").textContent=selectedRover.speed.toFixed(1)+"m/s";
+}
+function saveHistory(){
+    historyData.push({
+       timestamp: new Date(),
+       battery: selectedRover.battery,
+       temperature: selectedRover.temperature,
+       sonar: selectedRover.sonar,
+       speed: selectedRover.speed
+    });
+    if(historyData.length>10){
+        historyData.shift();
+
+    }
+}
+function seedHistory(){
+    historyData=[];
+    const now = new Date();
+    for(let i=9; i>=0; i--){
+    historyData.push({
+        timestamp: new Date(now-i * 1000),
+        battery: selectedRover.battery,
+        temperature: selectedRover.temperature,
+        sonar: selectedRover.sonar,
+        speed: selectedRover.speed
+    });
+}
+}
+function startNETRA(){
+    seedHistory();
+    updateSelectedRover();
+    updateDashboard();
+}
+window.addEventListener("load", startNETRA);
+
 
 function updateClock(){
-    
+
     const clock=document.getElementById("clock");
+   
     if(clock) clock.textContent=new Date().toLocaleTimeString();
 }
+
 updateClock();
+
 setInterval(updateClock,1000);
